@@ -1,0 +1,60 @@
+version: "3.8"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# docker-compose.yml
+#
+# Local dev:   docker-compose up --build
+# EC2 deploy:  docker-compose up -d          (images pulled from ECR)
+#
+# ECR images (us-east-1, account 380029909250):
+#   service-a → 380029909250.dkr.ecr.us-east-1.amazonaws.com/service-a:v2
+#   service-b → 380029909250.dkr.ecr.us-east-1.amazonaws.com/service-b:v1
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  service-a:
+    image: 380029909250.dkr.ecr.us-east-1.amazonaws.com/service-a:v2
+    build:
+      context: ./service-a
+    container_name: service-a
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - APP_ENV=production
+      - PORT=5000
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  service-b:
+    image: 380029909250.dkr.ecr.us-east-1.amazonaws.com/service-b:v1
+    build:
+      context: ./service-b
+    container_name: service-b
+    restart: unless-stopped
+    ports:
+      - "5001:5001"
+    environment:
+      - APP_ENV=production
+      - PORT=5001
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5001/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

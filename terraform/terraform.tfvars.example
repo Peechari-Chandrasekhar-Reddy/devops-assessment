@@ -1,0 +1,7 @@
+region       = "us-east-1"
+account_id   = "380029909250"
+vpc_id       = "vpc-07da99fdd28749a56"
+project      = "devops-assessment"
+instance_type = "t3.micro"
+key_name     = "platformecr"
+my_ip        = "YOUR.IP.HERE/32"   # curl https://checkip.amazonaws.com
